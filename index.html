@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Кинодегустация</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- ====================================================== -->
+        <!-- Шапка -->
+        <!-- ====================================================== -->
+
+        <section class="hero">
+
+            <h1>6 звёзд</h1>
+			
+
+            <p class="hero-text">
+                мы создаем необычные встречи, где новые впечатления становятся поводом для интересных разговоров и знакомств
+            </p>
+
+            <div class="projects">
+
+                <div>🎬 кинодегустации</div>
+                <div>🧠 философский киноклуб по Смешарикам</div>
+				<div>🎤 паблик-токи</div>
+
+            </div>
+
+            <a
+                id="instagram-link"
+                class="instagram-button"
+                target="_blank"
+            >
+                Подписаться
+            </a>
+
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- Выпуск -->
+        <!-- ====================================================== -->
+
+        <section class="episode">
+
+            <h2 id="episode-title"></h2>
+
+            <div id="episode-date" class="episode-date"></div>
+
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- Карточки фильмов -->
+        <!-- ====================================================== -->
+
+        <section
+            id="movies-container"
+            class="movies"
+        >
+        </section>
+
+        <!-- ====================================================== -->
+        <!-- Голосование -->
+        <!-- ====================================================== -->
+
+        <section
+            id="voting-section"
+            class="voting active hidden"
+        >
+
+            <h2>Лучшие фильмы вечера</h2>
+
+            <p class="subtitle">
+                Выберите три фильма, которые понравились больше всего.
+            </p>
+
+            <div class="vote-group">
+
+                <label>🥇 Первое место</label>
+
+                <select id="first-place">
+                    <option value="">Выберите фильм</option>
+                </select>
+
+            </div>
+
+            <div class="vote-group">
+
+                <label>🥈 Второе место</label>
+
+                <select id="second-place">
+                    <option value="">Выберите фильм</option>
+                </select>
+
+            </div>
+
+            <div class="vote-group">
+
+                <label>🥉 Третье место</label>
+
+                <select id="third-place">
+                    <option value="">Выберите фильм</option>
+                </select>
+
+            </div>
+
+            <button
+                id="submit-results"
+                class="primary-button"
+                disabled
+            >
+                Отправить результаты
+            </button>
+        </section>
+
+    </main>
+
+	<div id="bottom-progress">
+		<div id="bottom-progress-bar"></div>
+	</div>
+	
+    <script src="config.js"></script>
+    <script src="episodes/current.js"></script>
+    <script src="storage.js"></script>
+    <script src="ui.js"></script>
+	<script src="api.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
