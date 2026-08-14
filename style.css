@@ -244,6 +244,10 @@ body {
     background:#fcfcfc;
 }
 
+.movie-card.locked >* {
+    pointer-events: none;
+}
+
 .movie-header {
 
     display: flex;
