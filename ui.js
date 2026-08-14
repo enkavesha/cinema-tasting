@@ -4,7 +4,7 @@
 
 function renderHeader() {
 
-    document.title = CONFIG.title;
+    document.title = CONFIG.projectName;
 
     document.getElementById("instagram-link").href =
         CONFIG.instagram;
