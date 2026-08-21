@@ -232,8 +232,6 @@ function createMovieCard(
 
     imdb.max = 10;
 	
-    imdb.maxLength = 3;
-
     imdb.step = 0.1;
 
     imdb.placeholder = "От 0 до 10. Например, 8.2";
