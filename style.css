@@ -185,6 +185,50 @@ body {
 
 }
 
+.episode-description {
+    max-width: 620px;
+    margin: 24px auto 0;
+    text-align: left;
+}
+
+.episode-description h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.episode-description h3:not(:first-child) {
+    margin-top: 24px;
+}
+
+.episode-description p {
+    margin: 0;
+    font-size: 15px;
+}
+
+.episode-description ol {
+    margin: 12px 0 0;
+    padding-left: 22px;
+}
+
+.episode-description li {
+    margin-bottom: 10px;
+    padding-left: 4px;
+    font-size: 15px;
+}
+
+.episode-description li:last-child {
+    margin-bottom: 0;
+}
+
+.episode-description-note {
+    margin-top: 20px !important;
+    padding-top: 16px;
+    border-top: 1px solid #ddd;
+
+    font-style: italic;
+}
+
 
 /* ==========================================================
    Прогресс

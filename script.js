@@ -210,6 +210,7 @@ function votingChanged() {
 // ======================================================
 
 function updateProgress() {
+
     const completed =
         Object.values(state.movies)
             .filter(movie => movie && movie.confirmed)
@@ -217,24 +218,29 @@ function updateProgress() {
 
     const total = EPISODE.movies.length;
 
-    const percent = completed / total * 100;
+    const lastIndex = total;
 
-	const bar = document.getElementById("bottom-progress-bar");
-	
-	bar.style.width =
-		`${percent}%`;
+    const lastMovieConfirmed =
+        state.movies[lastIndex]?.confirmed === true;
 
-	const votingSection =
-		document.getElementById("voting-section");
+    const percent =
+        completed / total * 100;
 
-	if (!state.voting.submitted) {
+    const bar =
+        document.getElementById("bottom-progress-bar");
 
-		votingSection.classList.toggle(
-			"hidden",
-			completed !== total
-		);
+    bar.style.width = `${percent}%`;
 
-	}
+    const votingSection =
+        document.getElementById("voting-section");
+
+    const shouldShowVoting =
+        lastMovieConfirmed || state.voting.submitted;
+
+    votingSection.classList.toggle(
+        "hidden",
+        !shouldShowVoting
+    );
 }
 
 // ======================================================
