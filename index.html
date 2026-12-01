@@ -40,6 +40,7 @@
                 class="instagram-button"
                 target="_blank"
             >
+                <svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
                 Подписаться
             </a>
 
@@ -76,12 +77,12 @@
 					</li>
 
 					<li>
-						<strong>Подтвердите карточку.</strong>
+						<strong>Сохраните оценку.</strong>
 						После подтверждения изменить оценку уже нельзя.
 					</li>
 
 					<li>
-						<strong>В конце выберите свой топ-3.</strong>
+						<strong>В конце выберите свою тройку фильмов.</strong>
 						Из всех просмотренных историй выберите три, которые вам хочется посмотреть больше всего.
 					</li>
 				</ol>
@@ -89,6 +90,10 @@
 				<p class="episode-description-note">
 					Здесь нет правильных ответов — нам интересно именно ваше первое впечатление. ❤️
 				</p>
+
+                <p class="discussion-note">
+                    <strong>И это ещё не конец!</strong> После индивидуального голосования мы соберёмся вместе, сравним впечатления и обсудим истории, героев и неожиданные открытия. Ваша тройка фильмов — это личный выбор, а самое интересное начинается в общем разговоре.
+                </p>
 
 			</div>
 
@@ -116,8 +121,10 @@
             <h2>Лучшие фильмы вечера</h2>
 
             <p class="subtitle">
-                Выберите три фильма, которые понравились больше всего.
+                Выберите три истории, которые хочется посмотреть больше всего. Можно присоединиться к голосованию в любой момент — необязательно заполнять все карточки.
             </p>
+            <p id="progress-label" class="progress-label" aria-live="polite"></p>
+            <p id="save-status" class="save-status" role="status" aria-live="polite">Ваши ответы сохраняются после подтверждения каждой карточки.</p>
 
             <div class="vote-group">
 
@@ -149,13 +156,59 @@
 
             </div>
 
+            <label class="final-confirmation">
+                <input id="confirm-ratings-complete" type="checkbox">
+                <span>Я подтвердил(а) оценки всех фильмов, которые посмотрел(а).</span>
+            </label>
+            <p class="final-warning">После отправки вашей тройки фильмов изменить выбор уже нельзя. Это финальное голосование. Оценки каждого фильма сохраняются отдельно сразу после подтверждения карточки.</p>
             <button
                 id="submit-results"
                 class="primary-button"
                 disabled
             >
-                Отправить результаты
+                Отправить финальный выбор
             </button>
+        </section>
+
+        <section id="share-section" class="share-section hidden" aria-live="polite">
+            <h2>Ваша тройка фильмов</h2>
+            <p>Сохраните карточку или поделитесь впечатлениями с друзьями.</p>
+            <div id="share-card" class="share-card">
+                <img id="share-card-image" alt="Карточка с результатами трёх лучших фильмов Кинодегустации, выпуск 5">
+            </div>
+            <div class="share-actions">
+                <button id="share-button" class="primary-button" type="button">Поделиться карточкой</button>
+                <button id="download-card" class="secondary-button" type="button">Скачать карточку</button>
+                <button id="copy-link" class="secondary-button" type="button">Скопировать ссылку на проект</button>
+            </div>
+        </section>
+
+        <section id="admin-panel" class="admin-panel hidden">
+            <h2>Тестовая панель</h2>
+            <p>Тестовый режим изолирован от обычных ответов. Заполняйте карточки и сохраняйте их обычной кнопкой «Сохранить оценку».</p>
+            <div class="admin-test-id">
+                <label for="admin-test-id">Тестовый ID этой сессии</label>
+                <div class="admin-test-id-controls">
+                    <input id="admin-test-id" type="text" readonly>
+                    <button id="admin-generate-test-id" type="button">Сгенерировать новый ID</button>
+                </div>
+                <p class="admin-hint">Все сохранения с этим ID попадут в одну тестовую запись. Новый ID начинает отдельную запись.</p>
+            </div>
+            <div class="admin-catalog-sync">
+                <h3>Публикация каталога фильмов</h3>
+                <p class="admin-hint">Отправляет названия, IMDb и метаданные фильмов текущего JSON в отдельную вкладку «Фильмы». Пользовательские сохранения карточек этот каталог не отправляют.</p>
+                <button id="admin-sync-catalog" type="button">Обновить каталог фильмов в Google Sheets</button>
+                <p id="admin-catalog-status" class="admin-hint" role="status" aria-live="polite"></p>
+            </div>
+            <div class="admin-actions">
+                <button id="admin-fill-all" type="button">Заполнить все карточки</button>
+                <button id="admin-clear-all" type="button">Сбросить выпуск</button>
+                <button id="admin-fill-voting" type="button">Заполнить тройку фильмов</button>
+                <button id="admin-reset-voting" type="button">Сбросить тройку фильмов</button>
+                <button id="admin-export" type="button">Экспорт состояния JSON</button>
+            </div>
+            <h3>Управление отдельными карточками</h3>
+            <div id="admin-card-controls"></div>
         </section>
 
     </main>
@@ -166,10 +219,12 @@
 	
     <script src="config.js"></script>
     <script src="episodes/current.js"></script>
+    <script src="logic.js"></script>
     <script src="storage.js"></script>
     <script src="ui.js"></script>
 	<script src="api.js"></script>
     <script src="script.js"></script>
+    <script src="admin.js"></script>
 
 </body>
 

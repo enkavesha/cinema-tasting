@@ -1,597 +1,152 @@
-// ======================================================
-// Заполнение шапки
-// ======================================================
-
 function renderHeader() {
-
-    document.title = CONFIG.projectName;
-
-    document.getElementById("instagram-link").href =
-        CONFIG.instagram;
-
-    document.getElementById("episode-title").textContent =
-        `${CONFIG.projectName} · Выпуск ${CURRENT_EPISODE}`;
-
-    document.getElementById("episode-date").textContent =
-        CONFIG.date;
-
+  document.title = CONFIG.projectName;
+  const instagram = document.getElementById("instagram-link");
+  instagram.href = CONFIG.instagram;
+  instagram.rel = "noopener noreferrer";
+  document.getElementById("episode-title").textContent = EPISODE.title || `${CONFIG.projectName} · Выпуск ${EPISODE.id}`;
+  document.getElementById("episode-date").textContent = EPISODE.date || "";
 }
-
-// ======================================================
-// Создание звезд
-// ======================================================
 
 function createStars(name, selected = 0, disabled = false) {
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "stars";
-
-    for (let i = 1; i <= 5; i++) {
-
-        const star = document.createElement("span");
-
-        star.className = "star";
-
-        star.textContent = "★";
-
-        star.dataset.value = i;
-
-        if (i <= selected)
-            star.classList.add("active");
-
-        if (!disabled) {
-
-            star.addEventListener("click", () => {
-
-                [...wrapper.children].forEach((s, index) => {
-
-                    s.classList.toggle(
-                        "active",
-                        index < i
-                    );
-
-                });
-
-                wrapper.dataset.value = i;
-
-                wrapper.dispatchEvent(
-                    new Event("change")
-                );
-
-            });
-
-        }
-
-        wrapper.appendChild(star);
-
-    }
-
-    wrapper.dataset.name = name;
-    wrapper.dataset.value = selected;
-
-    return wrapper;
-
+  const wrapper = document.createElement("div");
+  wrapper.className = "stars";
+  wrapper.setAttribute("role", "group");
+  wrapper.setAttribute("aria-label", name === "first" ? "Первое впечатление" : "Смотрел(а) бы дальше");
+  for (let value = 1; value <= 5; value++) {
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = `star${value <= Number(selected) ? " active" : ""}`;
+    star.textContent = "★";
+    star.setAttribute("aria-label", `${value} из 5`);
+    star.setAttribute("aria-pressed", String(value === Number(selected)));
+    star.disabled = disabled;
+    star.addEventListener("click", () => {
+      wrapper.dataset.value = String(value);
+      [...wrapper.children].forEach((item, index) => {
+        item.classList.toggle("active", index < value);
+        item.setAttribute("aria-pressed", String(index + 1 === value));
+      });
+      wrapper.dispatchEvent(new Event("change"));
+    });
+    wrapper.append(star);
+  }
+  wrapper.dataset.name = name;
+  wrapper.dataset.value = String(selected || 0);
+  return wrapper;
 }
 
-// ======================================================
-// Радиокнопки
-// ======================================================
-
-function createSeenSelector(selected = "") {
-
-    const wrapper = document.createElement("div");
-
-    wrapper.className = "radio-group";
-
-    ["Да", "Нет"].forEach(value => {
-
-        const label = document.createElement("label");
-
-        const input = document.createElement("input");
-
-        input.type = "radio";
-
-        input.name = crypto.randomUUID();
-
-        input.value = value;
-
-        if (selected === value)
-            input.checked = true;
-
-        label.append(input);
-
-        label.append(" " + value);
-
-        wrapper.append(label);
-
-    });
-
-    return wrapper;
-
+function createSeenSelector(selected = "", disabled = false, index = 0) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "radio-group";
+  ["Да", "Нет"].forEach(value => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = `seen-${index}`;
+    input.value = value;
+    input.checked = selected === value;
+    input.disabled = disabled;
+    label.append(input, document.createTextNode(` ${value}`));
+    wrapper.append(label);
+  });
+  return wrapper;
 }
-// ======================================================
-// Карточка фильма
-// ======================================================
 
-function createMovieCard(
-    movie,
-    index,
-    state = null
-) {
-
-    const card = document.createElement("section");
-
-    card.className = "movie-card";
-	
-	card.dataset.movie = index + 1;
-	
-    card.innerHTML = `
-
-        <div class="movie-header">
-
-            <div class="movie-number">
-
-                ${index + 1} / ${EPISODE.movies.length}
-
-            </div>
-
-            <div class="saved">
-
-                ${state?.confirmed ? "✔ Ответ сохранен" : ""}
-
-            </div>
-
-        </div>
-
-    `;
-
-    //----------------------------------------------------
-
-    function addQuestion(title, element) {
-
-        const block =
-            document.createElement("div");
-
-        block.className = "question";
-
-        const label =
-            document.createElement("label");
-
-        label.textContent = title;
-
-        block.append(label);
-
-        block.append(element);
-
-        card.append(block);
-
-    }
-
-    //----------------------------------------------------
-    // Звезды
-    //----------------------------------------------------
-
-    const firstStars =
-        createStars(
-            "first",
-            state?.firstImpression ?? 0,
-            state?.confirmed
-        );
-
-    const continueStars =
-        createStars(
-            "continue",
-            state?.continueWatching ?? 0,
-            state?.confirmed
-        );
-
-    addQuestion(
-        "Первое впечатление",
-        firstStars
-    );
-
-    addQuestion(
-        "Смотрел(а) бы дальше",
-        continueStars
-    );
-
-    //----------------------------------------------------
-    // Видел ранее?
-    //----------------------------------------------------
-
-    const seen =
-        createSeenSelector(
-            state?.seen ?? ""
-        );
-
-    if (state?.confirmed) {
-
-        seen
-            .querySelectorAll("input")
-            .forEach(i => i.disabled = true);
-
-    }
-
-    addQuestion(
-        "Смотрел(а) раньше?",
-        seen
-    );
-
-    //----------------------------------------------------
-    // IMDb
-    //----------------------------------------------------
-
-    const imdb =
-        document.createElement("input");
-
-    imdb.type = "number";
-	
-    imdb.inputmode = "decimal";
-
-    imdb.min = 0;
-
-    imdb.max = 10;
-	
-    imdb.step = 0.1;
-
-    imdb.placeholder = "От 0 до 10. Например, 8.2";
-
-    imdb.value =
-        state?.predictedImdb ?? "";
-
-    imdb.disabled =
-        state?.confirmed ?? false;
-
-    addQuestion(
-        "Как думаешь, какую оценку получил фильм на IMDb?",
-        imdb
-    );
-	
-	imdb.addEventListener("blur", () => {
-
-		let value = Number(imdb.value);
-
-		if (Number.isNaN(value))
-			value = 0;
-
-		value = Math.max(0, Math.min(10, value));
-
-		imdb.value = value.toFixed(1);
-
-	});
-
-    //----------------------------------------------------
-	    //----------------------------------------------------
-    // Название фильма
-    //----------------------------------------------------
-
-    const movieStatus = document.createElement("div");
-
-    movieStatus.className = "movie-status";
-	
-	const title = document.createElement("div");
-
-    title.className = "movie-title";
-
-    title.textContent = movie.type + ": " + movie.title;
-
-    if (state?.confirmed)
-        title.classList.add("visible");
-
-    card.append(movieStatus);
-    card.append(title);
-
-    //----------------------------------------------------
-    // Кнопка
-    //----------------------------------------------------
-
-    const button = document.createElement("button");
-
-    button.className = "primary-button";
-
-    button.textContent = "Подтвердить";
-
-    card.append(button);
-
-    //----------------------------------------------------
-    // Проверка заполненности
-    //----------------------------------------------------
-
-    function validate() {
-
-        if (state?.confirmed)
-            return;
-
-        const first =
-            Number(firstStars.dataset.value);
-
-        const second =
-            Number(continueStars.dataset.value);
-
-        const seenValue =
-            seen.querySelector("input:checked");
-
-        const imdbValue =
-            imdb.value.trim();
-
-        button.disabled = !(
-            first &&
-            second &&
-            seenValue &&
-            imdbValue
-        );
-
-    }
-	
-	function collectState() {
-
-		return {
-
-			firstImpression:
-				Number(firstStars.dataset.value),
-
-			continueWatching:
-				Number(continueStars.dataset.value),
-
-			seen:
-				seen.querySelector("input:checked")?.value ?? "",
-
-			predictedImdb:
-				imdb.value
-
-		};
-
-	}
-
-    //----------------------------------------------------
-    // Изменения
-    //----------------------------------------------------
-
-    firstStars.addEventListener("change", () => {
-
-		card.dispatchEvent(
-
-			new CustomEvent(
-
-				"movieUpdated",
-
-				{
-
-					bubbles: true,
-
-					detail: {
-
-						movie: index + 1,
-
-						state: collectState()
-
-					}
-
-				}
-
-			)
-
-		);
-
-		validate();
-
-    });
-
-    continueStars.addEventListener("change", () => {
-
-		card.dispatchEvent(
-
-			new CustomEvent(
-
-				"movieUpdated",
-
-				{
-
-					bubbles: true,
-
-					detail: {
-
-						movie: index + 1,
-
-						state: collectState()
-
-					}
-
-				}
-
-			)
-
-		);
-
-		validate();
-
-    });
-
-    imdb.addEventListener("input", () => {
-		card.dispatchEvent(
-
-			new CustomEvent(
-
-				"movieUpdated",
-
-				{
-
-					bubbles: true,
-
-					detail: {
-
-						movie: index + 1,
-
-						state: collectState()
-
-					}
-
-				}
-
-			)
-
-		);
-
-		validate();
-
-    });
-
-    seen
-        .querySelectorAll("input")
-        .forEach(input => {
-
-            input.addEventListener("change", () => {
-
-				card.dispatchEvent(
-
-					new CustomEvent(
-
-						"movieUpdated",
-
-						{
-
-							bubbles: true,
-
-							detail: {
-
-								movie: index + 1,
-
-								state: collectState()
-
-							}
-
-						}
-
-					)
-
-				);
-
-				validate();
-
-            });
-
-        });
-
-    //----------------------------------------------------
-    // Подтверждение
-    //----------------------------------------------------
-
-    button.addEventListener("click", () => {
-
-		const movieState = collectState();
-
-		movieState.confirmed = true;
-
-		movieState.confirmedAt =
-			new Date().toISOString();
-
-		card.dispatchEvent(
-
-			new CustomEvent(
-
-				"movieConfirmed",
-
-				{
-
-					bubbles: true,
-
-					detail: {
-
-						movie: index + 1,
-						state: movieState
-
-					}
-
-				}
-
-			)
-
-		);
-		
-		lockCard(card);
-		updateActiveCard();
-    });
-	
-	function lockCard(card) {
-
-		card.classList.add("locked");
-		card.classList.remove("active");
-
-		card.querySelectorAll("input").forEach(input => {
-			input.disabled = true;
-		});
-
-		card.querySelectorAll("button").forEach(button => {
-			button.remove();
-		});
-		
-		//TODO - фильм-сериал-мультик
-		//card.querySelector(".movie-title").textContent = state.type + ': '+ movieTitle;
-		//card.querySelector(".movie-title").textContent = movieTitle;
-		card.querySelector(".movie-title").classList.add('visible');
-
-		card.querySelector(".saved").textContent = "✔ Ответ сохранен";
-
-	}
-		
-	if (state?.confirmed) {
-		lockCard(card);
-	}
-
+function createMovieCard(movie, index, savedState = null) {
+  const movieState = CinemaLogic.normalizeMovie(savedState);
+  const locked = movieState.confirmed;
+  const card = document.createElement("section");
+  card.className = `movie-card${locked ? " locked" : ""}`;
+  card.dataset.movie = String(index + 1);
+  const savedLabel = locked
+    ? CinemaLogic.syncStatusLabel(movieState.syncStatus)
+    : "";
+  card.innerHTML = `<div class="movie-header"><div class="movie-number">${index + 1} / ${EPISODE.movies.length}</div><div class="saved">${savedLabel}</div></div>`;
+
+  function addQuestion(labelText, element) {
+    const block = document.createElement("div"); block.className = "question";
+    const label = document.createElement("label"); label.textContent = labelText;
+    block.append(label, element); card.append(block);
+  }
+
+  const firstStars = createStars("first", movieState.firstImpression, locked);
+  const continueStars = createStars("continue", movieState.continueWatching, locked);
+  const seen = createSeenSelector(movieState.seen, locked, index + 1);
+  const imdb = document.createElement("input");
+  imdb.type = "number"; imdb.inputMode = "decimal"; imdb.min = "0"; imdb.max = "10"; imdb.step = "0.1";
+  imdb.placeholder = "От 0 до 10. Например, 8.2"; imdb.value = movieState.predictedImdb; imdb.disabled = locked;
+  addQuestion("Первое впечатление", firstStars);
+  addQuestion("Смотрел(а) бы дальше", continueStars);
+  addQuestion("Смотрел(а) раньше?", seen);
+  addQuestion("Как думаешь, какую оценку получил фильм на IMDb?", imdb);
+
+  const title = document.createElement("div"); title.className = `movie-title${locked ? " visible" : ""}`;
+  title.textContent = `${movie.type}: ${movie.title}`; card.append(title);
+  const button = document.createElement("button"); button.className = "primary-button"; button.type = "button";
+  button.textContent = locked ? "Оценка сохранена" : "Сохранить оценку"; button.disabled = locked; card.append(button);
+  const retry = document.createElement("button"); retry.type = "button"; retry.className = "secondary-button retry-sync"; retry.textContent = "Повторить отправку"; retry.hidden = movieState.syncStatus !== "error"; card.append(retry);
+  retry.addEventListener("click", () => card.dispatchEvent(new CustomEvent("retryMovieSync", { bubbles: true, detail: { movie: index + 1 } })));
+
+  function collectState() {
+    return {
+      firstImpression: firstStars.dataset.value === "0" ? "" : Number(firstStars.dataset.value),
+      continueWatching: continueStars.dataset.value === "0" ? "" : Number(continueStars.dataset.value),
+      seen: seen.querySelector("input:checked")?.value ?? "",
+      predictedImdb: imdb.value.trim()
+    };
+  }
+  function emitUpdate() {
+    if (locked) return;
+    card.dispatchEvent(new CustomEvent("movieUpdated", { bubbles: true, detail: { movie: index + 1, state: collectState() } }));
     validate();
-
-    return card;
-
+  }
+  function validate() {
+    button.disabled = locked || !(Number(firstStars.dataset.value) > 0 && Number(continueStars.dataset.value) > 0 && seen.querySelector("input:checked") && imdb.value.trim() !== "" && imdb.validity.valid && Number(imdb.value) >= 0 && Number(imdb.value) <= 10);
+  }
+  [firstStars, continueStars].forEach(el => el.addEventListener("change", emitUpdate));
+  seen.querySelectorAll("input").forEach(input => input.addEventListener("change", emitUpdate));
+  imdb.addEventListener("input", emitUpdate);
+  imdb.addEventListener("blur", () => {
+    if (imdb.value.trim() === "") return;
+    const value = Number(imdb.value);
+    if (Number.isFinite(value)) imdb.value = Math.max(0, Math.min(10, value)).toFixed(1);
+    emitUpdate();
+  });
+  button.addEventListener("click", () => {
+    if (locked || button.disabled) return;
+    const confirmedState = { ...collectState(), confirmed: true, confirmedAt: new Date().toISOString(), syncStatus: "pending" };
+    card.dispatchEvent(new CustomEvent("movieConfirmed", { bubbles: true, detail: { movie: index + 1, state: confirmedState } }));
+    lockCard();
+  });
+  function lockCard() {
+    card.classList.add("locked"); card.classList.remove("active");
+    card.querySelectorAll("input, button").forEach(control => { if (!control.classList.contains("retry-sync")) control.disabled = true; });
+    title.classList.add("visible");
+    card.querySelector(".saved").textContent = CinemaLogic.syncStatusLabel(movieState.syncStatus);
+    button.textContent = "Оценка сохранена";
+  }
+  if (locked) lockCard(); else validate();
+  return card;
 }
 
-// ======================================================
-// Отрисовка всех фильмов
-// ======================================================
-
-function renderMovies(states) {
-
-    const container =
-        document.getElementById(
-            "movies-container"
-        );
-
-    container.innerHTML = "";
-
-    EPISODE.movies.forEach((movie, index) => {
-
-        container.append(
-
-            createMovieCard(
-
-                movie,
-
-                index,
-
-                states[index + 1]
-
-            )
-
-        );
-
-    });
-
+function renderMovies(movieStates) {
+  const container = document.getElementById("movies-container");
+  container.innerHTML = "";
+  EPISODE.movies.forEach((movie, index) => container.append(createMovieCard(movie, index, movieStates[index + 1])));
 }
 
-
-function updateActiveCard() {
-
-	const cards = [...document.querySelectorAll(".movie-card")];
-
-	cards.forEach(card =>
-		card.classList.remove("active")
-	);
-
-	const firstUnlocked = cards.find(
-		card => !card.classList.contains("locked")
-	);
-
-	if (firstUnlocked) {
-		firstUnlocked.classList.add("active");
-	}
-
+function updateActiveCard(preferredNumber = 0, advance = false) {
+  const cards = [...document.querySelectorAll(".movie-card")];
+  cards.forEach(card => card.classList.remove("active"));
+  let targetNumber = 0;
+  const preferred = Number(preferredNumber);
+  if (preferred && !advance && state.movies[preferred]?.confirmed !== true) {
+    targetNumber = preferred;
+  } else {
+    targetNumber = CinemaLogic.nextEditableMovie(state.movies, EPISODE.movies.length, preferred);
+  }
+  const target = targetNumber
+    ? cards.find(card => Number(card.dataset.movie) === targetNumber)
+    : null;
+  if (target && !state.voting.submitted) target.classList.add("active");
 }
