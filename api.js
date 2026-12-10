@@ -46,7 +46,36 @@ async function submitTop3(currentState) {
   });
 }
 
-// Каталог выпуска 6 добавляется через меню Apps Script, чтобы не раскрывать ключ API в браузере.
-async function submitCatalog() {
-  throw new Error("Каталог публикуется администратором через меню Apps Script → Синхронизировать каталог выпуска 6.");
+// Вызывается только из локальной админ-панели. Ключ вводится вручную и не хранится в файлах сайта.
+async function submitCatalog(apiKey) {
+  if (!apiKey) throw new Error("Не указан ключ синхронизации каталога.");
+  const films = EPISODE.movies.map((movie, index) => ({
+    episode: Number(EPISODE.id),
+    version: Number(EPISODE.version || 1),
+    movie: index + 1,
+    title: movie.title,
+    originalTitle: movie.originalTitle || "",
+    type: movie.type || "",
+    year: movie.year ?? "",
+    country: movie.country || "",
+    genres: Array.isArray(movie.genres) ? movie.genres : [],
+    duration: movie.duration ?? "",
+    durationUnit: movie.durationUnit || "",
+    imdb: movie.imdb ?? "",
+    imdbId: movie.imdbId || "",
+    imdbLink: movie.imdbLink || "",
+    kinopoisk: movie.kinopoisk ?? "",
+    kinopoiskId: movie.kinopoiskId || "",
+    kinopoiskLink: movie.kinopoiskLink || "",
+    posterUrl: movie.poster || "",
+    plot: movie.plot || "",
+    fact1: movie.facts?.[0] || "",
+    fact2: movie.facts?.[1] || "",
+    fact3: movie.facts?.[2] || ""
+  }));
+  return postApiPayload({
+    action: "syncFilms",
+    apiKey,
+    films
+  });
 }

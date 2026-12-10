@@ -10,8 +10,29 @@ function initAdminPanel() {
 
   const catalogButton = document.getElementById("admin-sync-catalog");
   const catalogStatus = document.getElementById("admin-catalog-status");
-  if (catalogButton) catalogButton.hidden = true;
-  if (catalogStatus) catalogStatus.textContent = "Каталог выпуска синхронизируется через меню Apps Script.";
+  if (catalogButton) catalogButton.hidden = false;
+  if (catalogStatus) catalogStatus.textContent = "Загружает каталог текущего выпуска из JSON в Google Sheets. Потребуется ключ синхронизации из Script Properties."; 
+  if (catalogButton) {
+    catalogButton.addEventListener("click", async () => {
+      const apiKey = prompt("Введите CATALOG_SYNC_KEY из настроек свойств скрипта Google Apps Script:");
+      if (!apiKey) {
+        if (catalogStatus) catalogStatus.textContent = "Загрузка отменена.";
+        return;
+      }
+      catalogButton.disabled = true;
+      catalogStatus.textContent = `Загружаем ${EPISODE.movies.length} фильмов выпуска ${EPISODE.id}…`;
+      try {
+        const result = await submitCatalog(apiKey);
+        catalogStatus.textContent = `Готово: загружено ${result.count} фильмов выпуска ${EPISODE.id}.`;
+        alert(`Каталог выпуска ${EPISODE.id} успешно обновлён. Фильмов: ${result.count}.`);
+      } catch (error) {
+        catalogStatus.textContent = `Не удалось загрузить каталог: ${error.message}`;
+        alert(`Ошибка загрузки каталога: ${error.message}`);
+      } finally {
+        catalogButton.disabled = false;
+      }
+    });
+  }
 
   document.getElementById("admin-generate-test-id").addEventListener("click", () => {
     const hasConfirmed = Object.values(state.movies).some(movie => movie?.confirmed);

@@ -1,4 +1,4 @@
-const CURRENT_EPISODE = "06";
+const CURRENT_EPISODE = "07";
 
 const CONFIG = {
 
@@ -13,6 +13,6 @@ const CONFIG = {
     storagePrefix:
         "cinema-tasting",
 		
-    api: "https://script.google.com/macros/s/AKfycbzHijCnzEuaR9ZbANiuWU3Pu_6Nql7MHe1bE99WK8g8oQspLp4PrnXKt4G2kZLP2XGBag/exec",
+    api: "https://script.google.com/macros/s/AKfycbwLtWM_zixbgrnHHUQgBz6EbY4mD2BNtfy72PPmr-mrbdKrOd7hIjPUTRkEZy8e363CjQ/exec",
 
 };
